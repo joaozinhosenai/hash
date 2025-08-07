@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guia de Criptografia em Node.js</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Atividade: Pesquisa de Criptografia com Node.js</h1>
+    </header>
+
+    <main class="container">
+      <section id="introducao">
+        <h2>O que é Criptografia?</h2>
+        <p>
+          A criptografia é a ciência e a arte de escrever mensagens em forma
+          cifrada ou em código. É uma ferramenta fundamental na segurança da
+          informação, usada para proteger dados contra acesso não autorizado,
+          garantir a sua integridade (que não foram alterados) e autenticidade
+          (confirmar a origem).
+        </p>
+      </section>
+
+      <section id="hashing">
+        <h2>1. Funções de Hash e Hashing de Senhas</h2>
+        <p>
+          O hashing cria uma impressão digital de um dado. É um processo
+          unidirecional, ou seja, irreversível. Existem dois tipos principais de
+          funções de hash com propósitos diferentes:
+        </p>
+        <ul>
+          <li>
+            <strong>Hashes Rápidos (SHA, MD5):</strong> Usados para garantir a
+            integridade de dados e arquivos.
+          </li>
+          <li>
+            <strong>Hashes Lentos (Bcrypt, Argon2):</strong> Usados
+            especificamente para proteger senhas.
+          </li>
+        </ul>
+        <hr />
+
+        <h3>1.1 - Funções de Hash Comuns (Para Integridade)</h3>
+        <p>
+          Estas funções são nativas do módulo <code>crypto</code> do Node.js.
+          São extremamente rápidas, o que as torna ideais para checar se um
+          arquivo foi corrompido, mas inseguras para senhas.
+        </p>
+
+        <h4>MD5 (Legado/Inseguro)</h4>
+        <pre><code>const hash = crypto.createHash('md5').update('texto-exemplo').digest('hex');
+console.log(hash);</code></pre>
+        <pre class="console-output">d51963188b067d51cb9145806fDELETED4d9</pre>
+
+        <h4>SHA-256 (Padrão Seguro)</h4>
+        <pre><code>const hash = crypto.createHash('sha256').update('texto-exemplo').digest('hex');
+console.log(hash);</code></pre>
+        <pre class="console-output">
+a43e49e0e471c4a9a7703473bde9c8a9DELETED06b4859a224f8DELETED</pre
+        >
+
+        <h4>SHA-512 (Mais Seguro)</h4>
+        <pre><code>const hash = crypto.createHash('sha512').update('texto-exemplo').digest('hex');
+console.log(hash);</code></pre>
+        <pre class="console-output">
+a963231f29b433e3a137e69921DELETED95078519DELETED19b0d24b6c32c9e782a0b40DELETED</pre
+        >
+        <hr />
+
+        <h3>1.2 - Funções de Hashing de Senhas (Para Segurança)</h3>
+        <p>
+          Estas funções são <strong>lentas de propósito</strong> para dificultar
+          ataques de força bruta. Elas não são nativas e precisam ser instaladas
+          via NPM. São a escolha correta para armazenar senhas.
+        </p>
+
+        <h4>Bcrypt (Popular e Confiável)</h4>
+        <div class="note">
+          <p>Requer instalação: <code>npm install bcrypt</code></p>
+        </div>
+        <pre><code>const bcrypt = require('bcrypt');
+const saltRounds = 10;
+const hash = bcrypt.hashSync('senhaForte123', saltRounds);
+console.log(hash);</code></pre>
+        <pre class="console-output">
+$2b$10$N9pDELETEDzCMi.DELETED8sqDELETED6z2d36yJt./DELETED</pre
+        >
+
+        <h4>Argon2 (Padrão Moderno e Recomendado)</h4>
+        <div class="note">
+          <p>Requer instalação: <code>npm install argon2</code></p>
+        </div>
+        <pre><code>const argon2 = require('argon2');
+// Argon2 é assíncrono
+const hash = await argon2.hash('senhaForte123');
+console.log(hash);</code></pre>
+        <pre class="console-output">
+$argon2id$v=19$m=65536,t=3,p=4$DELETED9lY$DELETED</pre
+        >
+      </section>
+
+      <section id="simetrica">
+        <h2>2. Criptografia Simétrica</h2>
+        <p>
+          Na criptografia simétrica, <strong>uma única chave secreta</strong> é
+          usada tanto para criptografar quanto para descriptografar os dados. É
+          um método muito rápido e eficiente, ideal para criptografar grandes
+          volumes de informação.
+        </p>
+        <h3>Exemplo de Código: Criptografar e Descriptografar (Node.js)</h3>
+        <pre><code>
+const crypto = require('crypto');
+
+const algoritmo = 'aes-256-cbc';
+const chave = Buffer.from('8a9e1b76954291883395a8985583b409');
+const iv = Buffer.from('d2a8a73562547e62'); 
+
+// --- CRIPTOGRAFAR ---
+const cipher = crypto.createCipheriv(algoritmo, chave, iv);
+let textoCriptografado = cipher.update('Esta é uma mensagem secreta!', 'utf-8', 'hex');
+textoCriptografado += cipher.final('hex');
+console.log('Texto Criptografado:', textoCriptografado);
+
+// --- DESCRIPTOGRAFAR ---
+const decipher = crypto.createDecipheriv(algoritmo, chave, iv);
+let textoDescriptografado = decipher.update(textoCriptografado, 'hex', 'utf-8');
+textoDescriptografado += decipher.final('utf-8');
+console.log('Texto Descriptografado:', textoDescriptografado);</code></pre>
+        <h4>Saída Visual do Console:</h4>
+        <pre class="console-output">
+Texto Criptografado: 0914041e14916a0425a81e3a7587c47858d203a58e6e580a618d35f49009c94d
+Texto Descriptografado: Esta é uma mensagem secreta!</pre
+        >
+      </section>
+
+      <section id="assimetrica">
+        <h2>3. Criptografia Assimétrica</h2>
+        <p>
+          A criptografia assimétrica utiliza um par de chaves: uma
+          <strong>chave pública</strong> (para criptografar) e uma
+          <strong>chave privada</strong> (para descriptografar). Este método é a
+          base da segurança na internet (HTTPS).
+        </p>
+        <h3>Exemplo de Código: Criptografar e Descriptografar (Node.js)</h3>
+        <pre><code>
+const crypto = require('crypto');
+
+const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+});
+const dados = Buffer.from('Informação ultra secreta!');
+
+// --- CRIPTOGRAFAR (com a Chave Pública) ---
+const dadosCriptografados = crypto.publicEncrypt(publicKey, dados);
+console.log('Dados Criptografados (Base64):');
+console.log(dadosCriptografados.toString('base64'));
+
+// --- DESCRIPTOGRAFAR (com a Chave Privada) ---
+const dadosDescriptografados = crypto.privateDecrypt(privateKey, dadosCriptografados);
+console.log('Dados Descriptografados:');
+console.log(dadosDescriptografados.toString('utf-8'));
+</code></pre>
+        <h4>Saída Visual do Console:</h4>
+        <pre class="console-output">
+Dados Criptografados (Base64):
+aWFuS+MvMQL6yL3s6s3g... (O resultado varia a cada execução devido à natureza do RSA)
+
+Dados Descriptografados:
+Informação ultra secreta!</pre
+        >
+      </section>
+    </main>
+
+    <footer>
+      <p>Atividade de Pesquisa - Agosto de 2025</p>
+    </footer>
+  </body>
+</html>
